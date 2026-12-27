@@ -6,8 +6,8 @@ Item {
 
     property bool activa: true
     property bool globos: true
-    property int punto: 5
-    property real alturaPase: 85
+    property int punto: 4
+    property real alturaPase: 80
     property real suelo: height
     readonly property var ias: ["claude", "codex", "antigravity"].filter(ia => Comun.mascotas[ia])
     readonly property string clave: Actividad.lista.join(",") + "|" + ias.map(ia => Comun.estadoDe(ia)).join(",")
@@ -86,6 +86,10 @@ Item {
             property string estadoPrevio: ""
             property real fiesta: -1 // momento en que terminó su trabajo
             property real destino: lugar
+            property real velocidad: 0
+            property real proximo: 0 // próxima ocurrencia al pasear
+            property string gesto: ""
+            property var pose: ({})
 
             ia: modelData
             punto: escena.punto
@@ -101,19 +105,27 @@ Item {
         }
     }
 
-    // Notas musicales que suben desde el DJ
-    Repeater {
-        id: notas
+    // Partículas que suben de cada mascota según lo que hace
+    readonly property var simbolos: ({
+            dj: ["󰎇", "󰎈", "󰎇"],
+            baila: ["󰎇"],
+            laptop: ["</>", "{ }", "();"],
+            mando: ["+1", "★", "+5"],
+            duerme: ["z", "Z", "z"]
+        })
 
-        model: 3
+    Repeater {
+        id: particulas
+
+        model: escena.ias.length * 3
 
         Texto {
-            text: "󰎇"
-            font.pixelSize: escena.punto * 4
-            color: [Comun.cPrimario, Comun.cTerciario, "#ffd166"][index]
-            opacity: 0
-
             required property int index
+
+            opacity: 0
+            font.bold: true
+            style: Text.Outline
+            styleColor: "#1b1722"
         }
     }
 
@@ -124,12 +136,21 @@ Item {
         property real avance: 0
 
         visible: false
-        width: escena.punto * 3
+        width: escena.punto * 4.5
         height: width
         radius: width / 2
         color: "#ffd166"
         border.width: Math.max(2, escena.punto / 2)
-        border.color: "#d9822b"
+        border.color: "#1b1722"
+
+        Rectangle {
+            x: parent.width * 0.25
+            y: parent.height * 0.22
+            width: parent.width * 0.28
+            height: width
+            radius: width / 2
+            color: "#fff3c4"
+        }
     }
 
     // Fluida mientras hacen algo, casi detenida si duermen y más ligera si juegas
@@ -152,80 +173,167 @@ Item {
             if (grupo.itemAt(i))
                 lista.push(grupo.itemAt(i));
         const jugadores = lista.filter(b => b.rol === "pelota" && b.estado !== "espera");
+        const hablante = Math.floor(t / 2.4) % Math.max(1, lista.length);
 
         lista.forEach((b, i) => {
             const fase = t + i * 1.3;
+            const ritmo = t * Math.PI * 2; // 120 pulsos por minuto
             const vuela = b.ia === "antigravity";
-            let salto = vuela ? punto * (1.6 + 0.8 * Math.sin(fase * 2.2)) : 0;
-            let giro = 0;
-            let globo = "";
+            const pose = {
+                salto: vuela ? punto * (2 + 0.9 * Math.sin(fase * 2.2)) : 0,
+                giro: 0,
+                aplaste: 0.012 * Math.sin(fase * 2.6), // respira
+                izq: -0.35,
+                der: -0.35,
+                mirada: 0,
+                ojos: "abierto",
+                habla: false,
+                globo: ""
+            };
 
-            // Lugar: solo pasean cuando no hay nada que hacer
-            if (b.rol === "pasea" && !durmiendo) {
-                if (Math.abs(b.x - b.destino) < 2 && Math.random() < dt / 2.5)
-                    b.destino = Math.max(0, Math.min(width - b.width, b.lugar + (Math.random() - 0.5) * b.width));
-            } else {
-                b.destino = b.lugar;
-            }
+            pasear(b, i, dt, lista);
             const falta = b.destino - b.x;
-            const anda = Math.abs(falta) >= 2;
+            const meta = Math.abs(falta) < 1 ? 0 : Math.sign(falta) * Math.min(90, Math.abs(falta) * 4);
+            b.velocidad += (meta - b.velocidad) * Math.min(1, dt * 8); // acelera y frena
+            b.x += b.velocidad * dt;
+            const anda = Math.abs(b.velocidad) > 6;
+            b.pasos = anda ? t * 14 : -1;
             if (anda) {
-                b.x += Math.sign(falta) * Math.min(Math.abs(falta), 70 * dt);
-                b.izquierda = falta < 0;
+                pose.mirada = Math.sign(b.velocidad);
+                pose.giro = vuela ? b.velocidad * 0.12 : 2.5 * Math.sin(t * 14);
+                pose.izq = 0.3 * Math.sin(t * 14);
+                pose.der = -pose.izq;
             }
 
-            b.parpadea = fase % 4.1 < 0.13;
-            b.paso = anda ? Math.floor(t * 7) : vuela ? Math.floor(t * 5) : 0;
-            b.cuadro = Math.floor(fase * (b.rol === "dj" ? 5 : 4));
-
-            switch (b.accion) {
-            case "baila":
-                salto += punto * 1.8 * Math.abs(Math.sin(fase * Math.PI * 2));
-                giro = 7 * Math.sin(fase * Math.PI * 2);
-                b.paso = Math.floor(fase * 4);
-                break;
-            case "dj":
-                giro = 4 * Math.sin(t * Math.PI * 2);
-                break;
-            case "laptop":
-                salto += punto * 0.35 * Math.abs(Math.sin(fase * 9)); // teclea
-                break;
-            case "mando":
-                giro = 6 * Math.sin(fase * 3.1) * Math.sin(fase * 1.3);
-                break;
-            case "charla":
-                salto += Math.sin(fase * 1.7) > 0 ? punto * 0.5 * Math.abs(Math.sin(fase * 11)) : 0;
-                break;
-            case "duerme":
-                globo = "z".repeat(1 + Math.floor(t + i) % 3);
-                break;
-            }
-
-            // Frases sueltas, por turnos para que no hablen todas a la vez
             const dichos = frases[b.accion];
-            const ciclo = Math.floor(t / 2.4);
-            if (dichos && ciclo % lista.length === i && t % 2.4 < 1.8)
-                globo = dichos[(ciclo * 7 + i) % dichos.length];
+            if (dichos && hablante === i && t % 2.4 < 1.7)
+                pose.globo = dichos[(Math.floor(t / 2.4) * 7 + i) % dichos.length];
+            actuar(b, i, pose, fase, ritmo, hablante === i);
+
+            if (fase % 4.1 < 0.14 && pose.ojos === "abierto")
+                pose.ojos = "cerrado";
 
             // El estado real de la IA manda sobre todo lo demás
             if (b.estado === "espera") {
-                globo = "¡te toca!";
-                salto += punto * Math.abs(Math.sin(t * 4));
+                pose.globo = "¡te toca!";
+                pose.der = 0.8 + 0.3 * Math.sin(t * 12);
+                pose.salto += punto * 1.5 * Math.abs(Math.sin(t * 5));
             } else if (b.fiesta >= 0) {
                 if (t - b.fiesta < 5) {
-                    globo = "¡listo!";
-                    salto += punto * 3.5 * Math.abs(Math.sin(t * 5));
+                    const brinco = Math.abs(Math.sin(t * 5));
+                    pose.globo = "¡listo!";
+                    pose.ojos = "feliz";
+                    pose.salto += punto * 5 * brinco;
+                    pose.aplaste += 0.12 * (1 - brinco) - 0.05 * brinco;
+                    pose.izq = pose.der = 1;
                 } else {
                     b.fiesta = -1;
                 }
             }
-            b.salto = salto;
-            b.giro = giro;
-            b.globo = globos ? globo : "";
+
+            b.pose = pose;
+            b.disco = t * 200 % 360;
+            b.luces = t + i;
         });
 
         animarPelota(jugadores, dt);
-        animarNotas(lista.find(b => b.rol === "dj"));
+        lista.forEach(aplicar);
+        animarParticulas(lista);
+    }
+
+    // Sin nada que hacer: caminan, saludan, se estiran o miran alrededor
+    function pasear(b, i, dt, lista) {
+        if (b.rol !== "pasea" || durmiendo) {
+            b.destino = b.lugar;
+            b.gesto = "";
+            return;
+        }
+        if (t < b.proximo)
+            return;
+        const suerte = Math.random();
+        b.proximo = t + 2.5 + Math.random() * 3;
+        b.gesto = suerte < 0.45 ? "" : suerte < 0.65 ? "saluda" : suerte < 0.85 ? "mira" : "brinca";
+        if (b.gesto === "")
+            b.destino = Math.max(0, Math.min(width - b.width, b.lugar + (Math.random() - 0.5) * b.width * 1.3));
+    }
+
+    function actuar(b, i, pose, fase, ritmo, enTurno) {
+        switch (b.accion) {
+        case "baila":
+            {
+                const brinco = Math.abs(Math.sin(ritmo / 2 + i));
+                pose.salto += punto * 2.4 * brinco;
+                pose.aplaste += 0.09 * (1 - brinco);
+                pose.giro = 9 * Math.sin(ritmo / 2 + i);
+                pose.izq = Math.sin(ritmo / 2 + i);
+                pose.der = -pose.izq;
+                pose.ojos = Math.floor(fase / 3) % 2 ? "feliz" : "abierto";
+                break;
+            }
+        case "dj":
+            pose.giro = 3 * Math.sin(ritmo / 2);
+            pose.aplaste += 0.05 * Math.abs(Math.sin(ritmo / 2));
+            pose.izq = -0.5 + 0.35 * Math.sin(ritmo);
+            pose.der = Math.floor(t / 4) % 2 ? 0.9 + 0.2 * Math.sin(ritmo) : -0.5; // a veces alza la mano
+            pose.mirada = Math.sin(t * 1.6);
+            pose.ojos = Math.floor(t / 4) % 2 ? "feliz" : "abierto";
+            break;
+        case "laptop":
+            pose.aplaste += 0.015 * Math.sin(fase * 18);
+            pose.izq = -0.5 + 0.25 * Math.sin(fase * 18);
+            pose.der = -0.5 - 0.25 * Math.sin(fase * 18);
+            pose.mirada = 0.8 * Math.sin(fase * 1.4); // lee la pantalla
+            break;
+        case "mando":
+            pose.giro = 7 * Math.sin(fase * 3.1) * Math.sin(fase * 1.3);
+            pose.izq = -0.75;
+            pose.der = -0.75;
+            pose.mirada = 0.7 * Math.sin(fase * 2.3);
+            pose.habla = pose.globo !== "";
+            break;
+        case "charla":
+            if (enTurno) {
+                pose.habla = Math.sin(t * 16) > 0;
+                pose.der = 0.3 + 0.4 * Math.sin(t * 5);
+                pose.salto += punto * 0.6 * Math.abs(Math.sin(t * 8));
+            } else {
+                // Voltea a ver a quien habla y se ríe
+                const turno = Math.floor(t / 2.4) % Math.max(1, grupo.count);
+                pose.mirada = Math.sign(turno - i);
+                pose.ojos = t % 2.4 > 1.2 ? "feliz" : "abierto";
+            }
+            break;
+        case "duerme":
+            pose.ojos = "cerrado";
+            pose.izq = pose.der = -0.8;
+            pose.aplaste = 0.07 + 0.035 * Math.sin(fase * 1.5);
+            break;
+        }
+        if (b.rol === "pasea" && !durmiendo) {
+            if (b.gesto === "saluda") {
+                pose.der = 0.8 + 0.35 * Math.sin(t * 11);
+                pose.ojos = "feliz";
+            } else if (b.gesto === "mira") {
+                pose.mirada = Math.sin(t * 1.8);
+            } else if (b.gesto === "brinca") {
+                const brinco = Math.abs(Math.sin(t * 4));
+                pose.salto += punto * 3 * brinco;
+                pose.aplaste += 0.1 * (1 - brinco);
+            }
+        }
+    }
+
+    function aplicar(b) {
+        const p = b.pose;
+        b.salto = p.salto;
+        b.giro = p.giro;
+        b.aplaste = p.aplaste;
+        b.brazoIzq = p.izq;
+        b.brazoDer = p.der;
+        b.mirada = p.mirada;
+        b.ojos = p.ojos;
+        b.habla = p.habla;
+        b.globo = globos ? p.globo : "";
     }
 
     function animarPelota(jugadores, dt) {
@@ -236,34 +344,48 @@ Item {
         const de = jugadores[pelota.turno % n];
         const a = jugadores[(pelota.turno + 1) % n];
         const p = pelota.avance;
-        const centro = (de.width - pelota.width) / 2;
-        pelota.x = de.x + (a.x - de.x) * p + centro;
-        pelota.y = suelo - de.height - pelota.height - 4 * alturaPase * p * (1 - p);
-        de.izquierda = a.x < de.x;
-        a.izquierda = de.x < a.x;
-        // Impulso al lanzar y salto al recibir
-        if (p < 0.2)
-            de.salto += punto * 2 * Math.sin(Math.PI * p / 0.2);
-        if (p > 0.75)
-            a.salto += punto * 2 * Math.sin(Math.PI * (p - 0.75) / 0.5);
-        pelota.avance += dt / 1.1;
+        pelota.x = de.x + (a.x - de.x) * p + (de.width - pelota.width) / 2;
+        pelota.y = suelo - de.height - pelota.height - punto * 3 - 4 * alturaPase * p * (1 - p);
+        pelota.rotation = 360 * p * Math.sign(a.x - de.x);
+        for (const b of jugadores)
+            b.pose.mirada = Math.max(-1, Math.min(1, (pelota.x - b.x - b.width / 2) / (b.width * 0.6)));
+
+        // Se agacha, lanza con impulso y recibe con los brazos arriba
+        if (p < 0.22) {
+            de.pose.salto += punto * 3 * Math.sin(Math.PI * p / 0.22);
+            de.pose.aplaste -= 0.08 * Math.sin(Math.PI * p / 0.22);
+            de.pose.izq = de.pose.der = 1;
+        }
+        if (p > 0.6) {
+            const q = (p - 0.6) / 0.4;
+            a.pose.izq = a.pose.der = -0.35 + 1.35 * q;
+            a.pose.aplaste += 0.13 * Math.sin(Math.PI * q);
+            a.pose.ojos = "feliz";
+        }
+        pelota.avance += dt / 1.15;
         if (pelota.avance >= 1) {
             pelota.avance = 0;
             pelota.turno = (pelota.turno + 1) % n;
         }
     }
 
-    function animarNotas(dj) {
-        for (let i = 0; i < notas.count; i++) {
-            const nota = notas.itemAt(i);
-            if (!dj) {
-                nota.opacity = 0;
+    function animarParticulas(lista) {
+        for (let k = 0; k < particulas.count; k++) {
+            const s = particulas.itemAt(k);
+            const b = lista[Math.floor(k / 3)];
+            const j = k % 3;
+            const juego = simbolos[b?.accion];
+            if (!juego || j >= juego.length || b.globo !== "") {
+                s.opacity = 0;
                 continue;
             }
-            const p = (t / 2.4 + i / 3) % 1;
-            nota.x = dj.x + dj.width * (0.1 + 0.35 * i) + punto * 2 * Math.sin(p * 7 + i);
-            nota.y = dj.y - punto * 2 - alturaPase * 0.8 * p;
-            nota.opacity = Math.sin(Math.PI * p);
+            const p = (t / (b.accion === "duerme" ? 4 : 2.6) + j / juego.length + k * 0.13) % 1;
+            s.text = juego[j];
+            s.font.pixelSize = punto * (b.accion === "duerme" ? 3 + 2 * p : b.accion.length === 2 || b.accion === "baila" ? 5 : 3.2);
+            s.color = [Comun.colores[b.ia], "#ffd166", "#ffffff"][j];
+            s.x = b.x + b.width * (0.15 + 0.35 * j) + punto * 2 * Math.sin(p * 7 + j);
+            s.y = b.y - punto * 5 - alturaPase * 0.65 * p;
+            s.opacity = Math.sin(Math.PI * p);
         }
     }
 }

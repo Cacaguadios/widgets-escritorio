@@ -25,7 +25,7 @@ Corren aparte de Caelestia, así que sus actualizaciones no los rompen, y toman 
 | Programas, o una IA trabaja | Teclean en su laptop |
 | Escuchas música | Audífonos, una en los tocadiscos y las demás bailan |
 | Estás en llamada de Discord | Platican con auriculares |
-| Nada | Pasean y, tras 40 segundos, se duermen |
+| Nada | Pasean, saludan, brincan y, tras 40 segundos, se duermen |
 
 Con varias actividades a la vez se las reparten, una distinta cada una. Si un juego a pantalla completa tapa
 su monitor, se mudan a la franja. Las señales vienen de Wayland, MPRIS y PipeWire; las listas de juegos y

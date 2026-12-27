@@ -135,7 +135,11 @@ PanelWindow {
                         visible: !Actividad.escenarioTapado
                         ia: ia.modelData
                         anchors.horizontalCenter: parent.horizontalCenter
+                        y: 8
+                        punto: 3
                         audifonos: Actividad.musica
+                        ojos: ia.estado === "cerrado" ? "cerrado" : ia.estado === "espera" ? "feliz" : "abierto"
+                        accion: ia.estado === "trabajando" ? "laptop" : ""
                     }
                     Texto {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -165,11 +169,11 @@ PanelWindow {
         // Mientras un juego tapa su monitor, las mascotas siguen aquí
         Escena {
             visible: Actividad.escenarioTapado
-            x: ias.x + (126 - 16 * punto) / 2
-            y: ias.y - 8
-            width: ias.width - 126 + 16 * punto
-            height: 66
-            punto: 4
+            x: ias.x + (126 - 22 * punto) / 2
+            y: ias.y - 5
+            width: ias.width - 126 + 22 * punto
+            height: 58
+            punto: 3
             alturaPase: 14
             globos: false
         }
