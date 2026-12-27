@@ -27,8 +27,8 @@ Corren aparte de Caelestia, así que sus actualizaciones no los rompen, y toman 
 | Estás en llamada de Discord | Platican con auriculares |
 | Nada | Pasean, saludan, brincan y, tras 40 segundos, se duermen |
 
-Con varias actividades a la vez se las reparten, una distinta cada una. Si un juego a pantalla completa tapa
-su monitor, se mudan a la franja. Las señales vienen de Wayland, MPRIS y PipeWire; las listas de juegos y
+Con varias actividades a la vez se las reparten, una distinta cada una. Si hay un juego en su monitor, se
+mudan a la franja para no taparlo. Las señales vienen de Wayland, MPRIS y PipeWire; las listas de juegos y
 editores se cambian en `Actividad.qml`.
 
 ## Requisitos
