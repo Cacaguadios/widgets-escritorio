@@ -1,0 +1,21 @@
+#!/bin/sh
+# Abre un juego o programa en la NVIDIA con el perfil Rendimiento mientras dure.
+#   Steam:          /ruta/completa/a/jugar %command%
+#   --dlss          usa el DLSS más reciente (no recomendado con anti-cheat)
+#   --hud           muestra FPS y temperaturas (MangoHud)
+while :; do
+    case "$1" in
+        --dlss) export PROTON_DLSS_UPGRADE=1 ;;
+        --hud) export MANGOHUD=1 ;;
+        *) break ;;
+    esac
+    shift
+done
+[ $# -gt 0 ] || { sed -n '2,5s/^# \{0,1\}//p' "$0"; exit 1; }
+
+# Forzar la NVIDIA en OpenGL y Vulkan
+export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only
+# Caché de shaders grande y sin purgas: menos tirones
+export __GL_SHADER_DISK_CACHE=1 __GL_SHADER_DISK_CACHE_SIZE=12000000000 __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
+
+exec game-performance "$@"
