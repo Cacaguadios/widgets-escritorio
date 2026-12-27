@@ -11,8 +11,8 @@ Singleton {
 
     // ── Ajustes ──────────────────────────────────────────
     readonly property string pantallaSensores: "HDMI-A-2"
-    readonly property string pantallaAgentes: "DP-2"
-    readonly property string pantallaMusica: "eDP-1"
+    readonly property string pantallaFranja: "DP-2"
+    readonly property string pantallaCalendario: "eDP-1"
     readonly property string fuente: "JetBrainsMono Nerd Font"
     readonly property int tibio: 75
     readonly property int caliente: 88
@@ -21,7 +21,7 @@ Singleton {
     // Fondos fijos por monitor. El resto sigue el fondo elegido en Caelestia (>wallpaper)
     readonly property var fondos: ({
             "DP-2": carpetaFondos + "poster-eva-00.png",
-            "eDP-1": carpetaFondos + "poster-eva-02.png"
+            "eDP-1": carpetaFondos + "escena-eva-02.png"
         })
     property string fondoCaelestia: ""
 

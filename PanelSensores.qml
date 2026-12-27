@@ -1,10 +1,14 @@
-// Temperaturas, ventiladores y sistema.
+// Temperaturas, ventiladores, sistema y programas que más CPU usan.
 import QtQuick
 
 Tarjeta {
     id: panel
 
     titulo: "~/sistema $ sensores"
+
+    function velocidad(b) {
+        return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB/s" : Math.round(b / 1024) + " KB/s";
+    }
 
     Row {
         spacing: 20
@@ -98,16 +102,36 @@ Tarjeta {
             valor: Comun.datos ? Comun.datos.ram.usada.toFixed(1) + " / " + Comun.datos.ram.total.toFixed(1) + " GB" : "--"
         }
         Dato {
+            clave: "red"
+            valor: Comun.datos ? "↓ " + panel.velocidad(Comun.datos.red.baja) + "  ↑ " + panel.velocidad(Comun.datos.red.sube) : "--"
+        }
+        Dato {
             clave: "disco /"
             valor: Comun.datos ? Math.round(Comun.datos.disco) + "%" : "--"
         }
-        Dato {
-            clave: "encendido"
-            valor: {
-                if (!Comun.datos)
-                    return "--";
-                const m = Math.floor(Comun.datos.encendido / 60);
-                return Math.floor(m / 60) + " h " + (m % 60) + " min";
+    }
+
+    // Solo al frente (Super+J): así, de fondo, el panel no tapa al piloto
+    Rectangle {
+        width: 300
+        height: 1
+        visible: panel.alFrente
+        color: Comun.cPista
+    }
+
+    Column {
+        visible: panel.alFrente
+        spacing: 4
+
+        Repeater {
+            model: 5
+
+            Dato {
+                required property int index
+                readonly property var p: Comun.datos?.procesos[index] ?? null
+
+                clave: p?.nombre ?? "--"
+                valor: p ? p.uso.toFixed(0) + "%" : ""
             }
         }
     }

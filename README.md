@@ -3,15 +3,17 @@
 Widgets para Hyprland + [Caelestia](https://github.com/caelestia-dots/shell), hechos con Quickshell.
 Corren aparte de Caelestia, así que sus actualizaciones no los rompen, y toman los colores del tema activo.
 
-![Mascotas de Claude, Codex y Antigravity](docs/mascotas.png)
+![Mascotas de Claude, Codex y Antigravity](docs/mascotas.gif)
 
 ## Qué incluye
 
 - **Mascotas**: aparece una por cada IA que está trabajando. Sola, pasea; con dos o tres, juegan a la pelota.
   Avisan con "¡te toca!" si la IA espera tu respuesta y celebran al terminar.
-- **Sensores**: temperatura y uso de CPU y GPU, RPM de los ventiladores, RAM y disco.
-- **Agentes**: estado de cada IA, programas que más CPU usan y red.
-- **Música**: lo que suena, con controles, y calendario.
+- **Sensores** (monitor principal): temperatura y uso de CPU y GPU, RPM de los ventiladores, RAM, red y disco.
+  Al traerlo al frente muestra también los programas que más CPU usan.
+- **Franja** (monitor vertical): música con controles y estado de cada IA. Reserva su espacio, así las
+  ventanas nunca la tapan.
+- **Calendario** (pantalla del portátil).
 - **Fondos**: uno distinto por monitor.
 - **Modos**: al cambiar el perfil de energía se activan o quitan los efectos del escritorio.
 

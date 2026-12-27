@@ -135,9 +135,9 @@ ShellRoot {
     }
 
     Variants {
-        model: raiz.pantallas(Comun.pantallaAgentes)
+        model: raiz.pantallas(Comun.pantallaFranja)
 
-        PanelAgentes {
+        Franja {
             required property ShellScreen modelData
 
             screen: modelData
@@ -145,9 +145,9 @@ ShellRoot {
     }
 
     Variants {
-        model: raiz.pantallas(Comun.pantallaMusica)
+        model: raiz.pantallas(Comun.pantallaCalendario)
 
-        PanelMusica {
+        PanelCalendario {
             required property ShellScreen modelData
 
             screen: modelData
