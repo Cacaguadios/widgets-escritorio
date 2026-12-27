@@ -23,7 +23,7 @@ Opcionales: `nvidia-smi` y [herdr](https://herdr.dev), que da el estado exacto d
 ## Instalación
 
 ```bash
-git clone <url-del-repositorio> ~/.config/widgets-escritorio
+git clone https://github.com/Cacaguadios/widgets-escritorio.git ~/.config/widgets-escritorio
 qs -p ~/.config/widgets-escritorio
 ```
 
@@ -58,3 +58,7 @@ Dentro de herdr, el estado es exacto. Fuera de herdr se deduce: hay un proceso a
 conversación cambiaron en los últimos 15 segundos. Solo se miran las fechas, nunca el contenido.
 
 Las mascotas son dibujos propios. Este proyecto no está afiliado a Anthropic, OpenAI ni Google.
+
+## Licencia
+
+[MIT](LICENSE)
