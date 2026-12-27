@@ -7,8 +7,8 @@ Corren aparte de Caelestia, así que sus actualizaciones no los rompen, y toman 
 
 ## Qué incluye
 
-- **Mascotas**: aparece una por cada IA que está trabajando. Sola, pasea; con dos o tres, juegan a la pelota.
-  Avisan con "¡te toca!" si la IA espera tu respuesta y celebran al terminar.
+- **Mascotas**: siempre activas, y hacen lo mismo que tú (ver abajo). Avisan con "¡te toca!" si una IA espera
+  tu respuesta y celebran cuando termina.
 - **Sensores** (monitor principal): temperatura y uso de CPU y GPU, RPM de los ventiladores, RAM, red y disco.
   Al traerlo al frente muestra también los programas que más CPU usan.
 - **Franja** (monitor vertical): música con controles y estado de cada IA. Reserva su espacio, así las
@@ -16,6 +16,20 @@ Corren aparte de Caelestia, así que sus actualizaciones no los rompen, y toman 
 - **Calendario** (pantalla del portátil).
 - **Fondos**: uno distinto por monitor.
 - **Modos**: al cambiar el perfil de energía se activan o quitan los efectos del escritorio.
+
+## Qué hacen las mascotas
+
+| Tú | Ellas |
+|---|---|
+| Juegas | Se pasan la pelota |
+| Programas, o una IA trabaja | Teclean en su laptop |
+| Escuchas música | Audífonos, una en los tocadiscos y las demás bailan |
+| Estás en llamada de Discord | Platican con auriculares |
+| Nada | Pasean y, tras 40 segundos, se duermen |
+
+Con varias actividades a la vez se las reparten, una distinta cada una. Si un juego a pantalla completa tapa
+su monitor, se mudan a la franja. Las señales vienen de Wayland, MPRIS y PipeWire; las listas de juegos y
+editores se cambian en `Actividad.qml`.
 
 ## Requisitos
 
@@ -52,6 +66,7 @@ sudo bash instalar-ventiladores.sh            # --quitar para desinstalar
 | Cambiar de modo | `Super+Shift+J` |
 | Elegir mascotas y su monitor | `mascotas.json` (se aplica al guardar) |
 | Ver las mascotas en acción | `qs -p ~/.config/widgets-escritorio ipc call widgets demo claude,codex,antigravity 15` |
+| Probar una combinación de actividades | `… ipc call widgets actividad juego,discord,musica 15` |
 | Abrir un juego en la NVIDIA | `bin/jugar` |
 
 ## Cómo se detecta cada IA

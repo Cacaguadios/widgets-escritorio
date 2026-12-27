@@ -39,7 +39,10 @@ ShellRoot {
     Timer {
         id: finDemo
 
-        onTriggered: Comun.demo = null
+        onTriggered: {
+            Comun.demo = null;
+            Actividad.demo = null;
+        }
     }
 
     IpcHandler {
@@ -73,6 +76,17 @@ ShellRoot {
             Comun.demo = d;
             finDemo.interval = segundos * 1000;
             finDemo.restart();
+        }
+
+        // Simula actividades: actividad "juego,musica" 15. Opciones: juego, discord, musica, codigo
+        function actividad(lista: string, segundos: int): void {
+            Actividad.demo = lista === "nada" ? [] : lista.split(",");
+            finDemo.interval = segundos * 1000;
+            finDemo.restart();
+        }
+
+        function verActividad(): string {
+            return Actividad.lista.join(", ") || "nada";
         }
 
         function verAgentes(): string {

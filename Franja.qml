@@ -129,12 +129,13 @@ PanelWindow {
 
                     width: 126
                     height: 100
-                    opacity: estado === "cerrado" ? 0.4 : 1
+                    opacity: estado === "cerrado" && !Actividad.escenarioTapado ? 0.4 : 1
 
                     Mascota {
+                        visible: !Actividad.escenarioTapado
                         ia: ia.modelData
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: 0
+                        audifonos: Actividad.musica
                     }
                     Texto {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -159,6 +160,18 @@ PanelWindow {
                     }
                 }
             }
+        }
+
+        // Mientras un juego tapa su monitor, las mascotas siguen aquí
+        Escena {
+            visible: Actividad.escenarioTapado
+            x: ias.x + (126 - 16 * punto) / 2
+            y: ias.y - 8
+            width: ias.width - 126 + 16 * punto
+            height: 66
+            punto: 4
+            alturaPase: 14
+            globos: false
         }
     }
 }
