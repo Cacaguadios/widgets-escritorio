@@ -10,3 +10,6 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "suave",
 hl.on("hyprland.start", function() hl.exec_cmd("sleep 2; qs -p ~/.config/widgets-escritorio -n -d") end)
 hl.bind("SUPER + J", hl.dsp.exec_cmd("qs -p ~/.config/widgets-escritorio ipc call widgets alternar"))
 hl.bind("SUPER + SHIFT + J", hl.dsp.exec_cmd("qs -p ~/.config/widgets-escritorio ipc call widgets siguienteModo"))
+
+-- Indicador del monitor activo: sin animación de entrada, para que el marco salga en su sitio
+hl.layer_rule({ match = { namespace = "indicador-monitor" }, no_anim = true })

@@ -137,6 +137,13 @@ ShellRoot {
         }
     }
 
+    // ── Monitor activo: línea y destello ─────────────────
+    Variants {
+        model: Quickshell.screens
+
+        IndicadorMonitor {}
+    }
+
     // ── Un widget distinto en cada monitor ───────────────
     Variants {
         model: raiz.pantallas(Comun.pantallaSensores)
